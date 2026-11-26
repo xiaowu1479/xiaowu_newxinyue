@@ -15,6 +15,13 @@
 /public/panchek/cache/
 /.upgrade_tmp/
 
+# ---- 凭证文件(严禁提交;更新同步时由 Upgrade.php 的排除规则跳过) ----
+# 规则需与 extend/util/Upgrade.php、tools/make_manifest.php 的 excludePatterns 保持一致
+/config/*_auth.json
+/config/*_device.json
+/extend/netdisk/pan/access_token*.json
+/extend/netdisk/pan/*_token.json
+
 # ---- 站点数据与备份(不参与更新同步) ----
 /public/uploads/
 /backup/
@@ -35,5 +42,6 @@
 .vscode/
 .DS_Store
 Thumbs.db
+/.workbuddy/
 
 # 说明: manifest.json 需要提交(站点更新时读取),因此不要忽略它
