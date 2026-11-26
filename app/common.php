@@ -1308,3 +1308,75 @@ function formatNumberToK($num)
     }
     return (string)$num;
 }
+
+/**
+ * 开放接口（Open::transfer）转存统计的默认结构
+ */
+function open_api_stats_default(): array
+{
+    return [
+        'success' => 0,
+        'fail' => 0,
+        'last_success_time' => 0,
+        'last_success_url' => '',
+        'last_error_time' => 0,
+        'last_error' => '',
+        'last_error_url' => '',
+    ];
+}
+
+/**
+ * 读取开放接口转存统计（供后台检测页展示）
+ */
+function open_api_stats_read(): array
+{
+    $file = open_api_stats_file();
+    $data = json_decode((string)@file_get_contents($file), true);
+    return is_array($data) ? array_merge(open_api_stats_default(), $data) : open_api_stats_default();
+}
+
+/**
+ * 统计文件固定放在 runtime 根目录，api / admin 模块共用同一份
+ */
+function open_api_stats_file(): string
+{
+    return app()->getRootPath() . 'runtime' . DIRECTORY_SEPARATOR . 'open_api_stats.json';
+}
+
+/**
+ * 记录一次开放接口转存结果（成功/失败），失败原因供后台查看
+ */
+function open_api_stats_record(bool $ok, string $message = '', string $url = ''): void
+{
+    $file = open_api_stats_file();
+    $fp = @fopen($file, 'c+');
+    if (!$fp) {
+        return;
+    }
+    if (!flock($fp, LOCK_EX)) {
+        fclose($fp);
+        return;
+    }
+    $raw = stream_get_contents($fp);
+    $data = json_decode($raw ?: '', true);
+    $data = is_array($data) ? array_merge(open_api_stats_default(), $data) : open_api_stats_default();
+
+    $now = time();
+    if ($ok) {
+        $data['success']++;
+        $data['last_success_time'] = $now;
+        $data['last_success_url'] = $url;
+    } else {
+        $data['fail']++;
+        $data['last_error_time'] = $now;
+        $data['last_error'] = function_exists('mb_substr') ? mb_substr($message, 0, 200) : substr($message, 0, 200);
+        $data['last_error_url'] = $url;
+    }
+
+    ftruncate($fp, 0);
+    rewind($fp);
+    fwrite($fp, json_encode($data, JSON_UNESCAPED_UNICODE));
+    fflush($fp);
+    flock($fp, LOCK_UN);
+    fclose($fp);
+}

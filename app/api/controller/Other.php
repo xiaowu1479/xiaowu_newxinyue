@@ -1665,7 +1665,9 @@ class Other extends QfShop
         // 搜索条件
         $map[] = ['is_time', '=', 1];
         $map[] = ['update_time', '<=', time() - (30 * 60)];
-        $abc = $this->model->where($map)->select();
+        // 只取条数用于返回：原先把全量记录 select 出来再 return，
+        // 等于把所有正在使用的分享链接明文回给调用方，没必要
+        $total = $this->model->where($map)->count();
 
 
         $this->model->where($map)->chunk(100, function ($order) {
@@ -1677,13 +1679,15 @@ class Other extends QfShop
                 // 尝试解码，如果是有效的 JSON 数组则使用，否则转为单元素数组
                 $filelist = (is_string($fid) && ($decodedFid = json_decode($fid, true)) && is_array($decodedFid)) ? $decodedFid : (array)$fid;
 
-                $this->model->where('fid', $deles['fid'])->delete();
+                // 按主键删除：磁力/转存失败记录的 fid 为空字符串，
+                // 用 fid 当条件会把同一时刻所有 fid='' 的未到期记录一起删掉
+                $this->model->where('source_id', $deles['source_id'])->delete();
                 $transfer = new \netdisk\Transfer();
                 $transfer->deletepdirFid($deles['is_type'], $filelist);
             }
         });
 
-        return jok('临时资源删除成功', $abc);
+        return jok('临时资源删除成功', ['count' => $total]);
     }
 
     /**
