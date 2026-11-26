@@ -299,7 +299,13 @@ class Upgrade
         $localSqlVersion = $this->getLocalSqlVersion();
         $hasSqlUpdate = !empty($remoteSqlVersion) && $remoteSqlVersion !== $localSqlVersion;
 
-        $hasUpdate = count($update) > 0 || count($delete) > 0 || $hasSqlUpdate;
+        $remoteVersion = (string) ($remoteData['version'] ?? '');
+        $localVersion = $this->getLocalVersion();
+        // 版本号不一致同样算「有更新」：有些版本只改了根目录文件或安装程序，
+        // 同步目录内没有任何差异，不算进来站点会永远停在旧版本号、按钮又点不动
+        $hasVersionUpdate = $remoteVersion !== '' && $remoteVersion !== $localVersion;
+
+        $hasUpdate = count($update) > 0 || count($delete) > 0 || $hasSqlUpdate || $hasVersionUpdate;
         return [
             'code' => 200,
             'data' => [
@@ -309,12 +315,13 @@ class Upgrade
                 'same_count' => $same,
                 'update_files' => $update,
                 'delete_files' => $delete,
-                'remote_version' => $remoteData['version'] ?? '',
+                'remote_version' => $remoteVersion,
                 'remote_sql_version' => $remoteSqlVersion,
                 'local_sql_version' => $localSqlVersion,
                 'has_sql_update' => $hasSqlUpdate,
+                'has_version_update' => $hasVersionUpdate,
                 'remote_changelog' => $remoteData['changelog'] ?? '',
-                'local_version' => $this->getLocalVersion(),
+                'local_version' => $localVersion,
             ],
         ];
     }
@@ -456,6 +463,22 @@ class Upgrade
 
         // 没有文件更新也没有 SQL 更新才跳过
         if (empty($updateFiles) && empty($deleteFiles) && !$hasSqlUpdate) {
+            // 但版本号落后时仍要同步过来：这类版本只改了根目录文件或安装程序，
+            // 不下发版本号会让站点一直显示「可更新」却永远点不动
+            if ($remoteVersion !== '' && $remoteVersion !== $this->getLocalVersion()) {
+                $this->setLocalVersion($remoteVersion);
+                return [
+                    'code' => 200,
+                    'message' => '已同步版本号至 ' . $remoteVersion,
+                    'data' => [
+                        'updated' => 0,
+                        'deleted' => 0,
+                        'sql_result' => '',
+                        'sql_success' => true,
+                        'new_version' => $remoteVersion,
+                    ],
+                ];
+            }
             return ['code' => 200, 'message' => '无需更新'];
         }
 
