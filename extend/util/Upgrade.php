@@ -175,27 +175,37 @@ class Upgrade
 
     /**
      * 构造 GitHub raw 文件地址
+     *
+     * $bypassCache 为 true 时在地址后拼接时间戳。GitHub raw 的边缘缓存约 5 分钟，
+     * 且不保证遵守 Cache-Control: no-cache 请求头（实测仍会返回 HIT），
+     * 只有让每次请求的地址都不同才能确保回到源站。
+     * 仅用于 manifest.json / upgrade.sql 这类“必须即时生效”的小文件；
+     * 文件正文下载不能拼接，否则一次更新近千个文件全部回源会触发 GitHub 限流。
      */
-    protected function githubUrl(string $path): string
+    protected function githubUrl(string $path, bool $bypassCache = false): string
     {
         $path = ltrim(str_replace('\\', '/', $path), '/');
-        return 'https://raw.githubusercontent.com/' . $this->getGithubRepo() . '/'
+        $url = 'https://raw.githubusercontent.com/' . $this->getGithubRepo() . '/'
             . rawurlencode($this->getGithubBranch()) . '/' . $path;
+        if ($bypassCache) {
+            $url .= (strpos($url, '?') === false ? '?' : '&') . 't=' . time();
+        }
+        return $url;
     }
 
     /**
      * 从 GitHub 仓库读取单个文件(仅支持公开仓库)
      * 成功返回文件内容,失败返回 null
      */
-    protected function githubFetch(string $path, int $timeout = 30): ?string
+    protected function githubFetch(string $path, int $timeout = 30, bool $bypassCache = false): ?string
     {
         $repo = $this->getGithubRepo();
         if ($repo === '' || strpos($repo, '/') === false) {
             return null;
         }
-        // Cache-Control: no-cache 用于绕开 GitHub CDN 的短期缓存
+        // Cache-Control: no-cache 仅作辅助，实际绕缓存依赖 $bypassCache 拼的时间戳
         $header = ['User-Agent: qfshop-upgrade', 'Cache-Control: no-cache'];
-        $resp = curlHelper($this->githubUrl($path), 'GET', null, $header, '', '', $timeout);
+        $resp = curlHelper($this->githubUrl($path, $bypassCache), 'GET', null, $header, '', '', $timeout);
         if (isset($resp['error'])) {
             return null;
         }
@@ -214,7 +224,7 @@ class Upgrade
         if ($repo === '' || strpos($repo, '/') === false) {
             return ['code' => 500, 'message' => '未配置 GitHub 仓库,格式应为 用户名/仓库名'];
         }
-        $body = $this->githubFetch('manifest.json');
+        $body = $this->githubFetch('manifest.json', 30, true);
         if ($body === null) {
             return ['code' => 500, 'message' => '读取 manifest.json 失败,请检查仓库地址、分支名是否正确,以及仓库是否为公开仓库'];
         }
@@ -350,7 +360,7 @@ class Upgrade
     public function getRemoteSql(): array
     {
         if ($this->isGithubSource()) {
-            $body = $this->githubFetch('upgrade.sql');
+            $body = $this->githubFetch('upgrade.sql', 30, true);
             return ['code' => 200, 'data' => [
                 'sql_version' => $this->getLocalSqlVersion(),
                 'sql'         => $body === null ? '' : $body,
