@@ -181,7 +181,7 @@ class QuarkPan extends BasePan
     public function getStoken($pwd_id)
     {
         $urlData =  array(
-            'passcode' => '',
+            'passcode' => $this->code,
             'pwd_id' => $pwd_id,
         );
         $queryParams = [

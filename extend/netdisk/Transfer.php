@@ -46,6 +46,21 @@ class Transfer
             return jerr2('资源地址为空');
         }
 
+        // 提取码兜底：调用方可能只传了 URL（如论坛插件），从 ?pwd= 中解析
+        $code = $urlData['code'] ?? input('code') ?? '';
+        if ($code === '' && preg_match('/[?&]pwd=([^&\s#]+)/', $url, $matches)) {
+            $code = $matches[1];
+        }
+
+        // 百度分享短链统一成 /s/1xxxx 形式，否则下面找不到 s/ 会直接报错：
+        // https://pan.baidu.com/share/init?surl=_V12xxx&pwd=vd9i → https://pan.baidu.com/s/1_V12xxx
+        if (preg_match('#pan\.baidu\.com/share/init\?(?:.*&)?surl=([A-Za-z0-9_\-]+)#i', $url, $matches)) {
+            $url = 'https://pan.baidu.com/s/1' . $matches[1];
+        }
+
+        // 去掉锚点（如 #list/path=%2F&vmode=list），避免干扰后续解析
+        $url = preg_replace('/#.*$/', '', $url);
+
         if (strpos($url, '?entry=') !== false) {
             $entry = preg_match('/\?entry=([^&]+)/', $url, $matches) ? $matches[1] : '';
             $url = preg_match('/.*(?=\?entry=)/', $url, $matches) ? $matches[0] : '';
@@ -88,7 +103,7 @@ class Transfer
         $config = [
             'isType' => $urlData['isType'] ?? input('isType') ?? 0,
             'url' => $url,  // 重要：这个 URL 会被传递给 BasePan 构造函数
-            'code' => $urlData['code'] ?? input('code') ?? '',
+            'code' => $code,
             'expired_type' => $urlData['expired_type'] ?? input('expired_type') ?? 1,
             'ad_fid' => $urlData['ad_fid'] ?? input('ad_fid') ?? "",
             'stoken' => $urlData['stoken'] ?? '',

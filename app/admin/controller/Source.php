@@ -96,9 +96,9 @@ class Source extends QfShop
         }
         $todayStart = strtotime(date('Y-m-d 00:00:00'));
         $monthStart = strtotime(date('Y-m-01 00:00:00'));
-        $total = Db::name('source')->count();
-        $today = Db::name('source')->where('create_time', '>=', $todayStart)->count();
-        $month = Db::name('source')->where('create_time', '>=', $monthStart)->count();
+        $total = Db::name('source')->where('is_delete', 0)->count();
+        $today = Db::name('source')->where('is_delete', 0)->where('create_time', '>=', $todayStart)->count();
+        $month = Db::name('source')->where('is_delete', 0)->where('create_time', '>=', $monthStart)->count();
         $category = Db::name('source_category')->count();
         return jok('获取成功', [
             'total' => $total,
@@ -133,9 +133,6 @@ class Source extends QfShop
         }
         if (input('is_time') !== '' && input('is_time') !== null) {
             $map[] = ['is_time', '=', input('is_time')];
-        } else {
-            // 默认查询永久资源(0)和外部资源(2)，排除临时资源(1)
-            $map[] = ['is_time', 'in', [0, 2]];
         }
         if (input('is_top') !== '' && input('is_top') !== null) {
             $map[] = ['is_top', '=', input('is_top')];
