@@ -1682,8 +1682,13 @@ class Other extends QfShop
                 // 按主键删除：磁力/转存失败记录的 fid 为空字符串，
                 // 用 fid 当条件会把同一时刻所有 fid='' 的未到期记录一起删掉
                 $this->model->where('source_id', $deles['source_id'])->delete();
-                $transfer = new \netdisk\Transfer();
-                $transfer->deletepdirFid($deles['is_type'], $filelist);
+
+                // 磁力（is_type=9）本身没有网盘文件，转存失败的记录 fid 也为空，
+                // 这两种情况只需清数据库，不必再去调网盘删除接口
+                if ((int)$deles['is_type'] !== 9 && $fid !== '') {
+                    $transfer = new \netdisk\Transfer();
+                    $transfer->deletepdirFid($deles['is_type'], $filelist);
+                }
             }
         });
 
