@@ -48,6 +48,41 @@
                             <el-button type="warning" @click="cleanCache" plain>清除缓存</el-button>
                         </el-form-item>
                     </el-form>
+                    <el-card v-if="item.val == 1" class="box-card" shadow="never" style="margin-top: 20px;">
+                        <div slot="header" class="clearfix">
+                            <span>开放接口检测（论坛对接）</span>
+                            <el-button style="float: right; padding: 3px 0;" type="text" @click="loadApiStatus">刷新</el-button>
+                        </div>
+                        <div v-if="apiStatus">
+                            <el-form label-width="180px">
+                                <el-form-item label="开放接口">
+                                    <el-tag :type="apiStatus.enabled ? 'success' : 'danger'">{{ apiStatus.enabled ? '已开启' : '未开启' }}</el-tag>
+                                    <el-tag style="margin-left: 8px;" :type="apiStatus.api_key_set ? 'success' : 'danger'">{{ apiStatus.api_key_set ? '密钥已配置' : '密钥未配置' }}</el-tag>
+                                    <el-button size="mini" type="success" style="margin-left: 8px;" @click="generateKeyInCard">随机生成密钥</el-button>
+                                    <span v-if="apiStatus.api_key_set" style="color: #909399; font-size: 12px; margin-left: 8px;">重新生成会立即替换旧密钥</span>
+                                </el-form-item>
+                                <el-form-item label="网盘账号">
+                                    <el-tag v-for="pan in apiStatus.pans" :key="pan.id" :type="pan.configured ? 'success' : 'info'" style="margin: 0 8px 8px 0;">{{ pan.name }}{{ pan.configured ? '：已配置' : '：未配置' }}</el-tag>
+                                </el-form-item>
+                                <el-form-item label="临时资源">
+                                    共 {{ apiStatus.temp_total }} 条，近 24 小时有 {{ apiStatus.temp_recent }} 条
+                                </el-form-item>
+                                <el-form-item label="累计实际转存">
+                                    成功 {{ apiStatus.stats.success }} 次，失败 {{ apiStatus.stats.fail }} 次
+                                    <span style="color: #909399; font-size: 12px; margin-left: 8px;">（仅统计真实转存，不含 30 分钟内复用）</span>
+                                </el-form-item>
+                                <el-form-item label="最近成功">
+                                    <span v-if="apiStatus.stats.last_success_time">{{ formatTime(apiStatus.stats.last_success_time) }}　{{ apiStatus.stats.last_success_url }}</span>
+                                    <span v-else style="color: #999;">暂无</span>
+                                </el-form-item>
+                                <el-form-item label="最近失败">
+                                    <span v-if="apiStatus.stats.last_error_time" style="color: #F56C6C;">{{ formatTime(apiStatus.stats.last_error_time) }}　{{ apiStatus.stats.last_error }}</span>
+                                    <span v-else style="color: #999;">暂无</span>
+                                </el-form-item>
+                            </el-form>
+                        </div>
+                        <div v-else style="color: #999;">加载中…</div>
+                    </el-card>
                 </div>
             </el-tab-pane>
         </el-tabs>
@@ -59,8 +94,10 @@
             el: '#app',
             data() {
                 this.getData();
+                this.loadApiStatus();
                 return {
                     form: [],
+                    apiStatus: null,
                     activeName: "0",
                     tabname: [
                         {
@@ -166,6 +203,66 @@
                             that.$message.error('服务器内部错误');
                             console.log(error);
                         });
+                },
+                loadApiStatus() {
+                    var that = this;
+                    axios.post('/admin/open_api/status', Object.assign({}, PostBase))
+                        .then(function (res) {
+                            if (res.data.code == 200) {
+                                that.apiStatus = res.data.data;
+                            } else {
+                                that.$message.error(res.data.message);
+                            }
+                        })
+                        .catch(function (error) {
+                            that.$message.error('服务器内部错误');
+                        });
+                },
+                formatTime(ts) {
+                    if (!ts) return '';
+                    var d = new Date(ts * 1000);
+                    var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+                    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+                },
+                generateKeyInCard() {
+                    var that = this;
+                    var doGenerate = function () {
+                        axios.post('/admin/conf/generateApiKey', Object.assign({}, PostBase))
+                            .then(function (res) {
+                                if (res.data.code != 200) {
+                                    that.$message.error(res.data.message);
+                                    return;
+                                }
+                                var key = res.data.data.api_key;
+                                axios.post('/admin/conf/updateBaseConfig', Object.assign({api_key: key}, PostBase))
+                                    .then(function (r) {
+                                        if (r.data.code != 200) {
+                                            that.$message.error(r.data.message);
+                                            return;
+                                        }
+                                        for (var i = 0; i < that.form.length; i++) {
+                                            if (that.form[i].conf_key === 'api_key') {
+                                                that.form[i].conf_value = key;
+                                            }
+                                        }
+                                        that.$message({message: '已生成并保存，记得同步更新论坛插件里的密钥', type: 'success'});
+                                        that.loadApiStatus();
+                                    })
+                                    .catch(function (error) {
+                                        that.$message.error('服务器内部错误');
+                                    });
+                            })
+                            .catch(function (error) {
+                                that.$message.error('服务器内部错误');
+                            });
+                    };
+                    if (that.apiStatus && that.apiStatus.api_key_set) {
+                        that.$confirm('重新生成会立即替换当前密钥，论坛插件需同步更新。是否继续？', '提示', {type: 'warning'})
+                            .then(function () { doGenerate(); })
+                            .catch(function () {});
+                        return;
+                    }
+                    doGenerate();
                 },
                 onSubmit(index) {
                     var that = this;

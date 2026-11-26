@@ -1,7 +1,7 @@
 {
-    "version": "2.0.7",
+    "version": "2.0.8",
     "sql_version": "20261001",
-    "changelog": "## 20261126\r\n\r\n- 调整：「开放接口检测（论坛对接）」卡片从「基础设置」移到「搜索设置」，与接口开关、`api_key` 同页\r\n- 新增：检测卡片内可直接「随机生成密钥」，生成后立即保存并刷新状态（已配置密钥时二次确认）\r\n\r\n- 新增：开放接口 `/api/open/transfer` 支持 30 分钟内复用同一临时资源，并发请求以缓存锁串行处理\r\n- 新增：后台「基础设置」新增「开放接口检测（论坛对接）」卡片，展示开关、密钥、网盘账号与转存统计\r\n- 修复：临时资源清理改为按 `source_id` 删除，避免 `fid` 为空的磁力/失败记录被连带误删，导致未到期资源提前消失\r\n- 修复：清理磁力资源时不再调用网盘删除接口（原先必然返回「磁力链接不支持删除操作」）\r\n- 优化：`delete_search` 返回值由全量记录数组改为条数统计，不再回传分享链接与提取码明文\r\n- 优化：开放接口返回补充 `is_type` 字段，与真实转存结果保持一致\r\n\r\n- 修复：夸克网盘带提取码的分享无法转存（`QuarkPan::getStoken()` 缺少 `passcode`）\r\n- 修复：百度网盘短链 `share/init?surl=` 无法解析，统一归一为 `/s/1xxx`\r\n- 修复：转存地址带锚点（`#list/path=...`）时解析失败；仅传 URL 时自动从 `?pwd=` 取提取码\r\n- 修复：后台资源列表的统计数字未排除软删除记录\r\n\r\n- 修复：更新检测把「版本号不一致」也视为可更新，并在文件/数据库均无差异时写回 `VERSION`，解决「提示有新版本但更新按钮禁用、详情显示 0 个文件」的问题\r\n- 修复：仅改动根目录或 `public/install/` 的版本（如 2.0.3）不再让站点版本号永久停住\r\n\r\n## 20261106\r\n\r\n- 新增：PHP 8 兼容中间件 `app/middleware/Php8Compat.php`，忽略弃用级别错误，避免导出/导入在 PHP 8 下 500\r\n- 修复：PHPExcel 在 PHP 8.0 / 8.1 / 8.2 下的兼容问题（类型判断、字符串处理、计算引擎）\r\n- 适配：`app/admin|api|index|qfadmin/QfShop.php`、`public/index.php`、`app/middleware.php` 支持 PHP 8\r\n- 更新：安装数据 `public/install/data.sql`、后台搜索配置模板\r\n- 修复：更新源默认值改为 GitHub，配置缺失时不再回退到已停止维护的主服务器\r\n- 修复：安装程序在 PHP 8 下访问未定义参数产生 Warning（`install/index.php`、`install/main.php`、`install/sae.php`）\r\n\r\n## 20261001\r\n\r\n- 新增：更新源支持连接自己的 GitHub 仓库（后台「系统更新」可切换 主服务器 / GitHub 仓库）\r\n- 新增：Banner 管理（首页轮播图），后台菜单新增「Banner管理」\r\n- 新增：接口配置支持认证（认证开关 / 用户名 / 密码）\r\n- 新增：配置项「简约模板默认模式」「首页公告图片」「首页公告内容」「顶部导航显示项」\r\n- 修复：补充缺失的数据表 qf_banner、qf_install_server、qf_sync_log、qf_sync_server\r\n- 修复：qf_conf 增加 conf_key 唯一索引，避免配置项重复\r\n- 修复：qf_source.is_time 字段注释更正为「0永久 1临时 2外部资源」",
+    "changelog": "## 20261126\r\n\r\n- 修正：「开放接口检测（论坛对接）」卡片改放「基础设置」页的「搜索设置」标签页内，紧随「接口api_key」配置项下方\r\n- 撤销：2.0.7 将卡片放入独立「搜索设置」菜单页的改动（该页恢复原状）\r\n\r\n- 调整：「开放接口检测（论坛对接）」卡片从「基础设置」移到「搜索设置」，与接口开关、`api_key` 同页\r\n- 新增：检测卡片内可直接「随机生成密钥」，生成后立即保存并刷新状态（已配置密钥时二次确认）\r\n\r\n- 新增：开放接口 `/api/open/transfer` 支持 30 分钟内复用同一临时资源，并发请求以缓存锁串行处理\r\n- 新增：后台「基础设置」新增「开放接口检测（论坛对接）」卡片，展示开关、密钥、网盘账号与转存统计\r\n- 修复：临时资源清理改为按 `source_id` 删除，避免 `fid` 为空的磁力/失败记录被连带误删，导致未到期资源提前消失\r\n- 修复：清理磁力资源时不再调用网盘删除接口（原先必然返回「磁力链接不支持删除操作」）\r\n- 优化：`delete_search` 返回值由全量记录数组改为条数统计，不再回传分享链接与提取码明文\r\n- 优化：开放接口返回补充 `is_type` 字段，与真实转存结果保持一致\r\n\r\n- 修复：夸克网盘带提取码的分享无法转存（`QuarkPan::getStoken()` 缺少 `passcode`）\r\n- 修复：百度网盘短链 `share/init?surl=` 无法解析，统一归一为 `/s/1xxx`\r\n- 修复：转存地址带锚点（`#list/path=...`）时解析失败；仅传 URL 时自动从 `?pwd=` 取提取码\r\n- 修复：后台资源列表的统计数字未排除软删除记录\r\n\r\n- 修复：更新检测把「版本号不一致」也视为可更新，并在文件/数据库均无差异时写回 `VERSION`，解决「提示有新版本但更新按钮禁用、详情显示 0 个文件」的问题\r\n- 修复：仅改动根目录或 `public/install/` 的版本（如 2.0.3）不再让站点版本号永久停住\r\n\r\n## 20261106\r\n\r\n- 新增：PHP 8 兼容中间件 `app/middleware/Php8Compat.php`，忽略弃用级别错误，避免导出/导入在 PHP 8 下 500\r\n- 修复：PHPExcel 在 PHP 8.0 / 8.1 / 8.2 下的兼容问题（类型判断、字符串处理、计算引擎）\r\n- 适配：`app/admin|api|index|qfadmin/QfShop.php`、`public/index.php`、`app/middleware.php` 支持 PHP 8\r\n- 更新：安装数据 `public/install/data.sql`、后台搜索配置模板\r\n- 修复：更新源默认值改为 GitHub，配置缺失时不再回退到已停止维护的主服务器\r\n- 修复：安装程序在 PHP 8 下访问未定义参数产生 Warning（`install/index.php`、`install/main.php`、`install/sae.php`）\r\n\r\n## 20261001\r\n\r\n- 新增：更新源支持连接自己的 GitHub 仓库（后台「系统更新」可切换 主服务器 / GitHub 仓库）\r\n- 新增：Banner 管理（首页轮播图），后台菜单新增「Banner管理」\r\n- 新增：接口配置支持认证（认证开关 / 用户名 / 密码）\r\n- 新增：配置项「简约模板默认模式」「首页公告图片」「首页公告内容」「顶部导航显示项」\r\n- 修复：补充缺失的数据表 qf_banner、qf_install_server、qf_sync_log、qf_sync_server\r\n- 修复：qf_conf 增加 conf_key 唯一索引，避免配置项重复\r\n- 修复：qf_source.is_time 字段注释更正为「0永久 1临时 2外部资源」",
     "file_count": 966,
     "files": {
         "app/AppService.php": "fd58f5054624c17ad844e9d4e683dddf",
@@ -942,7 +942,7 @@
         "public/views/qfadmin/common/meeting_header.html": "192cd5027354f7cb6e55fd5fe378f114",
         "public/views/qfadmin/common/menu.html": "a078907f10d31e80a254a1e36fc32f10",
         "public/views/qfadmin/component/view.html": "d6f80e70a7736e054479d643441c1b16",
-        "public/views/qfadmin/conf/base.html": "e4b8c26bf0cf2f694b8805703c2f8179",
+        "public/views/qfadmin/conf/base.html": "ccdc2693c3a911b8d819edd67c3827dd",
         "public/views/qfadmin/conf/index.html": "1ff1e626f7e41fb0dcb2335490ad0249",
         "public/views/qfadmin/group/index.html": "0764c1c723c2ea01534c93eb7a64fabe",
         "public/views/qfadmin/index/index.html": "ed56d63a31decb4b4ab79e040cf51dc6",
@@ -964,7 +964,7 @@
         "public/views/qfadmin/sync_server/index.html": "490993ffff5be33ce6dc76015457d53d",
         "public/views/qfadmin/system/clean.html": "032cc227c0014af3b5ed730c4cc3fef0",
         "public/views/qfadmin/system/other.html": "caabfd17bc8d94f541ea7931bb56355c",
-        "public/views/qfadmin/system/search.html": "8a93631ca1bd3280c4635ec5e455ae7f",
+        "public/views/qfadmin/system/search.html": "c9b1fff02ed4585803ceff9173cadfc5",
         "public/views/qfadmin/system/seo.html": "3435fa6332d66ab5daa68f637719eda5",
         "public/views/qfadmin/system/template.html": "a081c190870309a1412335679c629fee",
         "public/views/qfadmin/system/upload.html": "388267299dd9774bd627eba338287e3c",
