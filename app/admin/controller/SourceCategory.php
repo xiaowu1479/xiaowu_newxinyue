@@ -114,6 +114,7 @@ class SourceCategory extends QfShop
         $data['create_time'] = time();
         $data['update_time'] = time();
         $this->model->insertGetId($data);
+        clear_home_cache();
         return jok('添加成功');
     }
 
@@ -150,6 +151,7 @@ class SourceCategory extends QfShop
         //根据主键更新这条数据
         $data['update_time'] = time();
         $this->model->where("source_category_id", $source_category_id)->update($data);
+        clear_home_cache();
         return jok('修改成功');
     }
 
@@ -184,7 +186,8 @@ class SourceCategory extends QfShop
         //单个操作
         $map = ["source_category_id" => $source_category_id];
         $this->model->where($map)->delete();
-       
+        // 分类删除后前台首页仍会读缓存展示该分类，需同步清理
+        clear_home_cache();
         return jok('删除成功');
     }
 
@@ -231,6 +234,7 @@ class SourceCategory extends QfShop
             $list = explode(',', $source_category_id);
             $this->model->where("source_category_id", 'in', $list)->update($d);
         }
+        clear_home_cache();
         return jok("禁用成功");
     }
 
@@ -277,6 +281,7 @@ class SourceCategory extends QfShop
             $list = explode(',', $source_category_id);
             $this->model->where("source_category_id", 'in', $list)->update($d);
         }
+        clear_home_cache();
         return jok("启用成功");
     }
 
@@ -307,6 +312,7 @@ class SourceCategory extends QfShop
         $map = ["source_category_id" => $source_category_id];
         $this->model->where($map)->update($d);
 
+        clear_home_cache();
         return jok("操作成功");
     }
 

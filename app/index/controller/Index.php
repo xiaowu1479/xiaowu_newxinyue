@@ -622,6 +622,10 @@ class Index extends QfShop
      */
     public function gameRanking()
     {
+        // 当前模板没有游戏排行页（如经典模板），回落到热播榜，避免 500
+        if (!$this->frontendViewExists('game-ranking')) {
+            return redirect('/ranking');
+        }
         $config = config("qfshop");
         View::assign('config', $config);
         View::assign('seo_title', '游戏排行榜 - ' . $config['app_name']);
@@ -637,6 +641,10 @@ class Index extends QfShop
      */
     public function top250()
     {
+        // 当前模板没有 Top250 页（如经典模板），回落到热播榜，避免 500
+        if (!$this->frontendViewExists('top250')) {
+            return redirect('/ranking');
+        }
         $config = config("qfshop");
         View::assign('config', $config);
         View::assign('seo_title', '豆瓣Top250 - ' . $config['app_name']);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\index;
 
 use think\App;
+use think\facade\View;
 use EasyWeChat\Factory;
 use app\model\Conf as ConfModel;
 use app\model\User as UserModel;
@@ -47,6 +48,14 @@ abstract class QfShop
         $configs = $this->confModel->select()->toArray();
         $c = array_column($configs, 'conf_value', 'conf_key');
         config($c, 'qfshop');
+
+        // 联系方式：优先使用自定义链接，其次使用群二维码；两者都没有时前台隐藏「联系我们」入口
+        $contactUrl = trim((string) ($c['contact_url'] ?? ''));
+        $contactQrcode = trim((string) ($c['qcode'] ?? ''));
+        View::assign([
+            'contact_url'     => $contactUrl,
+            'contact_enabled' => $contactUrl !== '' || $contactQrcode !== '',
+        ]);
     }
 
     protected function getFrontendTemplateKey(): string
@@ -69,5 +78,17 @@ abstract class QfShop
     {
         $view = ltrim($view, '/');
         return '/' . $this->getFrontendTemplateDirectory() . '/' . $view;
+    }
+
+    /**
+     * 判断当前前台模板是否存在某个页面，避免模板缺文件时直接 500
+     */
+    protected function frontendViewExists(string $view): bool
+    {
+        $view = ltrim($view, '/');
+        $file = $this->app->getRootPath() . 'public/views/index/'
+            . $this->getFrontendTemplateDirectory() . '/' . $view . '.html';
+
+        return is_file($file);
     }
 }

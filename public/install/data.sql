@@ -126,7 +126,7 @@ INSERT INTO `qf_conf` VALUES (4, 'upload_max_image', '2097152', '最大图片上
 INSERT INTO `qf_conf` VALUES (5, 'upload_image_type', 'jpg,png,gif,jpeg,bmp', '允许上传图片类型', '', 0, 0, NULL, 2, 1, 0, 1, 0, 1617351964);
 INSERT INTO `qf_conf` VALUES (21, 'logo', '', '网站LOGO', '方形LOGO，最佳显示尺寸为80*80像素', 0, 4, NULL, 0, 1, 93, 1, 1711636952, 1725006864);
 INSERT INTO `qf_conf` VALUES (22, 'quark_cookie', '', '夸克Cookie', '', 0, 0, NULL, 4, 1, 0, 1, 1712114435, 1712114652);
-INSERT INTO `qf_conf` VALUES (23, 'qcode', '', '群二维码', '前台加入群聊开关；有图显示按钮，无图不显示', 0, 4, NULL, 3, 1, 80, 1, 1712451616, 1725326400);
+INSERT INTO `qf_conf` VALUES (23, 'qcode', '', '群二维码', '上传后点击「联系我们」弹窗展示二维码；未上传且未配置「联系我们链接」时前台不显示入口', 0, 4, NULL, 0, 1, 87, 1, 1712451616, 1725326400);
 INSERT INTO `qf_conf` VALUES (24, 'app_description', '', 'SEO描述', '', 0, 1, NULL, 9, 1, 996, 1, 1712451778, 1725411481);
 INSERT INTO `qf_conf` VALUES (25, 'quark_banned', '失效,年会员,空间容量,微信,微信群,全网资源,影视资源,扫码,最新资源,公众号,IMG_,资源汇总,緑铯粢源,.url,网盘推广,大额优惠券,资源文档,dy8.xyz,妙妙屋,资源合集,kkdm', '广告词', '出现这些词的资源，转存时删除；格式如：影视资源,年会员', 0, 1, NULL, 4, 1, 999, 1, 1714035639, 1723795683);
 INSERT INTO `qf_conf` VALUES (26, 'Authorization', '', '阿里Authorization', '此版本用不着', 0, 0, NULL, 4, 1, 0, 1, 1722010465, 1722010465);
@@ -181,11 +181,12 @@ INSERT INTO `qf_conf` VALUES (74, 'upgrade_secret', '', '升级通信密钥', '�
 INSERT INTO `qf_conf` VALUES (75, 'simple_default_theme', 'dark', '简约模板默认模式', '控制简约模板默认使用黑夜或白天模式，用户手动切换后以其选择为准', 0, 2, '黑夜模式=>dark\n白天模式=>light', 3, 1, 80, 1, 1783592385, 1783592385);
 INSERT INTO `qf_conf` VALUES (76, 'notice_image', '', '公告图片', '首页公告弹窗图片，留空则不显示图片；上传后首页进入时弹窗展示', 0, 4, NULL, 0, 1, 85, 0, 1783592385, 1783592385);
 INSERT INTO `qf_conf` VALUES (77, 'notice_text', '', '公告内容', '首页公告弹窗文字内容，留空则不显示文字；支持纯文本换行', 0, 1, NULL, 0, 1, 84, 0, 1783592385, 1783592385);
-INSERT INTO `qf_conf` VALUES (78, 'nav_menu_items', 'home,ranking,top250,game,category,contact', '顶部导航显示项', '控制前台顶部导航和手机端抽屉菜单显示哪些按钮', 0, 3, '首页=>home\n夸克榜单=>ranking\nTop250=>top250\n游戏排行=>game\n最近更新=>category\n联系我们=>contact', 3, 1, 81, 1, 1783592482, 0);
+INSERT INTO `qf_conf` VALUES (78, 'nav_menu_items', 'home,ranking,category,latest,contact', '顶部导航显示项', '控制前台顶部导航和手机端抽屉菜单显示哪些按钮；两套模板均生效。Top250、游戏排行仅简约模板有对应页面，经典模板下自动忽略', 0, 3, '首页=>home\n热播榜=>ranking\n资源分类=>category\n最近更新=>latest\nTop250=>top250\n游戏排行=>game\n联系我们=>contact', 3, 1, 81, 1, 1783592482, 0);
 INSERT INTO `qf_conf` VALUES (79, 'upgrade_source', 'github', '更新源类型', 'server=主服务器,github=GitHub仓库', 0, 2, '主服务器=>server\nGitHub仓库=>github', 5, 1, 68, 1, 1783592482, 0);
 INSERT INTO `qf_conf` VALUES (80, 'upgrade_github_repo', 'xiaowu1479/xiaowu_newxinyue', 'GitHub 仓库', '格式: 用户名/仓库名,如 yourname/xinyue(需为公开仓库)', 0, 0, NULL, 5, 1, 67, 1, 1783592482, 0);
 INSERT INTO `qf_conf` VALUES (81, 'upgrade_github_branch', 'main', 'GitHub 分支', '仓库分支名,默认 main', 0, 0, NULL, 5, 1, 66, 1, 1783592482, 0);
 INSERT INTO `qf_conf` VALUES (98, 'open_api_enabled', '0', '启用开放接口', '关闭后 /api/open/* 直接返回 404；开启前请先设置接口api_key', 0, 2, '关闭=>0\n开启=>1', 1, 1, 1, 1, 1783592482, 0);
+INSERT INTO `qf_conf` VALUES (99, 'contact_url', '', '联系我们链接', '填写后点击「联系我们」新窗口打开该地址（客服页、QQ群、微信等）；留空则弹群二维码；两者都为空时前台不显示入口', 0, 0, NULL, 0, 1, 86, 0, 1793000000, 0);
 
 
 

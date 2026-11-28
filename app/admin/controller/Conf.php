@@ -56,15 +56,15 @@ class Conf extends QfShop
         ];
     }
 
-    private function getNavMenuItemsDefaults(string $value = 'home,ranking,top250,game,category,contact'): array
+    private function getNavMenuItemsDefaults(string $value = 'home,ranking,category,latest,contact'): array
     {
         return [
             'conf_key' => self::NAV_MENU_ITEMS_KEY,
             'conf_value' => $value,
             'conf_title' => '顶部导航显示项',
-            'conf_desc' => '控制前台顶部导航和手机端抽屉菜单显示哪些按钮',
+            'conf_desc' => '控制前台顶部导航和手机端抽屉菜单显示哪些按钮；两套模板均生效。Top250、游戏排行仅简约模板有对应页面，经典模板下自动忽略',
             'conf_spec' => 3,
-            'conf_content' => "首页=>home\n夸克榜单=>ranking\nTop250=>top250\n游戏排行=>game\n最近更新=>category\n联系我们=>contact",
+            'conf_content' => "首页=>home\n热播榜=>ranking\n资源分类=>category\n最近更新=>latest\nTop250=>top250\n游戏排行=>game\n联系我们=>contact",
             'conf_type' => 3,
             'conf_status' => 1,
             'conf_sort' => 81,
@@ -166,6 +166,7 @@ class Conf extends QfShop
             }
             $this->model->where("conf_key", $k)->update(["conf_value" => $v]);
         }
+        clear_home_cache();
         return jok("配置修改成功");
     }
 
@@ -225,7 +226,7 @@ class Conf extends QfShop
             $datalist[] = $frontendTemplate;
         }
         if (!$hasNavMenuItems) {
-            $navMenuItems = $this->getNavMenuItemsDefaults((string) config('qfshop.nav_menu_items', 'home,ranking,top250,game,category,contact'));
+            $navMenuItems = $this->getNavMenuItemsDefaults((string) config('qfshop.nav_menu_items', 'home,ranking,category,latest,contact'));
             $navMenuItems['conf_content'] = explode("\n", $navMenuItems['conf_content']);
             $datalist[] = $navMenuItems;
         }
@@ -263,6 +264,7 @@ class Conf extends QfShop
             }
             $this->model->where("conf_key", $k)->update(["conf_value" => $v]);
         }
+        clear_home_cache();
         return jok("配置修改成功");
     }
 

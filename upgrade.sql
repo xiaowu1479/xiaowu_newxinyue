@@ -1,6 +1,6 @@
 -- ============================================================
 -- 数据库迁移脚本 upgrade.sql
--- SQL 版本: 20261001
+-- SQL 版本: 20261128
 -- ============================================================
 -- 说明:
 --   1. 本文件用于把「已部署的旧版本」数据库升级到最新结构
@@ -102,7 +102,7 @@ ALTER TABLE `qf_node` AUTO_INCREMENT = 131;
 INSERT INTO `qf_conf` (`conf_key`, `conf_value`, `conf_title`, `conf_desc`, `conf_int`, `conf_spec`, `conf_content`, `conf_type`, `conf_status`, `conf_sort`, `conf_system`, `conf_createtime`, `conf_updatetime`) SELECT 'simple_default_theme', 'dark', '简约模板默认模式', '控制简约模板默认使用黑夜或白天模式，用户手动切换后以其选择为准', 0, 2, '黑夜模式=>dark\n白天模式=>light', 3, 1, 80, 1, UNIX_TIMESTAMP(), 0 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `qf_conf` WHERE `conf_key` = 'simple_default_theme');
 INSERT INTO `qf_conf` (`conf_key`, `conf_value`, `conf_title`, `conf_desc`, `conf_int`, `conf_spec`, `conf_content`, `conf_type`, `conf_status`, `conf_sort`, `conf_system`, `conf_createtime`, `conf_updatetime`) SELECT 'notice_image', '', '公告图片', '首页公告弹窗图片，留空则不显示图片；上传后首页进入时弹窗展示', 0, 4, NULL, 0, 1, 85, 0, UNIX_TIMESTAMP(), 0 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `qf_conf` WHERE `conf_key` = 'notice_image');
 INSERT INTO `qf_conf` (`conf_key`, `conf_value`, `conf_title`, `conf_desc`, `conf_int`, `conf_spec`, `conf_content`, `conf_type`, `conf_status`, `conf_sort`, `conf_system`, `conf_createtime`, `conf_updatetime`) SELECT 'notice_text', '', '公告内容', '首页公告弹窗文字内容，留空则不显示文字；支持纯文本换行', 0, 1, NULL, 0, 1, 84, 0, UNIX_TIMESTAMP(), 0 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `qf_conf` WHERE `conf_key` = 'notice_text');
-INSERT INTO `qf_conf` (`conf_key`, `conf_value`, `conf_title`, `conf_desc`, `conf_int`, `conf_spec`, `conf_content`, `conf_type`, `conf_status`, `conf_sort`, `conf_system`, `conf_createtime`, `conf_updatetime`) SELECT 'nav_menu_items', 'home,ranking,top250,game,category,contact', '顶部导航显示项', '控制前台顶部导航和手机端抽屉菜单显示哪些按钮', 0, 3, '首页=>home\n夸克榜单=>ranking\nTop250=>top250\n游戏排行=>game\n最近更新=>category\n联系我们=>contact', 3, 1, 81, 1, UNIX_TIMESTAMP(), 0 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `qf_conf` WHERE `conf_key` = 'nav_menu_items');
+INSERT INTO `qf_conf` (`conf_key`, `conf_value`, `conf_title`, `conf_desc`, `conf_int`, `conf_spec`, `conf_content`, `conf_type`, `conf_status`, `conf_sort`, `conf_system`, `conf_createtime`, `conf_updatetime`) SELECT 'nav_menu_items', 'home,ranking,category,latest,contact', '顶部导航显示项', '控制前台顶部导航和手机端抽屉菜单显示哪些按钮；两套模板均生效。Top250、游戏排行仅简约模板有对应页面，经典模板下自动忽略', 0, 3, '首页=>home\n热播榜=>ranking\n资源分类=>category\n最近更新=>latest\nTop250=>top250\n游戏排行=>game\n联系我们=>contact', 3, 1, 81, 1, UNIX_TIMESTAMP(), 0 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `qf_conf` WHERE `conf_key` = 'nav_menu_items');
 INSERT INTO `qf_conf` (`conf_key`, `conf_value`, `conf_title`, `conf_desc`, `conf_int`, `conf_spec`, `conf_content`, `conf_type`, `conf_status`, `conf_sort`, `conf_system`, `conf_createtime`, `conf_updatetime`) SELECT 'upgrade_source', 'github', '更新源类型', 'server=主服务器,github=GitHub仓库', 0, 2, '主服务器=>server\nGitHub仓库=>github', 5, 1, 68, 1, UNIX_TIMESTAMP(), 0 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `qf_conf` WHERE `conf_key` = 'upgrade_source');
 INSERT INTO `qf_conf` (`conf_key`, `conf_value`, `conf_title`, `conf_desc`, `conf_int`, `conf_spec`, `conf_content`, `conf_type`, `conf_status`, `conf_sort`, `conf_system`, `conf_createtime`, `conf_updatetime`) SELECT 'upgrade_github_repo', 'xiaowu1479/xiaowu_newxinyue', 'GitHub 仓库', '格式: 用户名/仓库名,如 yourname/xinyue(需为公开仓库)', 0, 0, NULL, 5, 1, 67, 1, UNIX_TIMESTAMP(), 0 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `qf_conf` WHERE `conf_key` = 'upgrade_github_repo');
 INSERT INTO `qf_conf` (`conf_key`, `conf_value`, `conf_title`, `conf_desc`, `conf_int`, `conf_spec`, `conf_content`, `conf_type`, `conf_status`, `conf_sort`, `conf_system`, `conf_createtime`, `conf_updatetime`) SELECT 'upgrade_github_branch', 'main', 'GitHub 分支', '仓库分支名,默认 main', 0, 0, NULL, 5, 1, 66, 1, UNIX_TIMESTAMP(), 0 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `qf_conf` WHERE `conf_key` = 'upgrade_github_branch');
@@ -111,3 +111,18 @@ INSERT INTO `qf_conf` (`conf_key`, `conf_value`, `conf_title`, `conf_desc`, `con
 -- 6. 修正 qf_source.is_time 字段注释
 -- ------------------------------------------------------------
 ALTER TABLE `qf_source` MODIFY COLUMN `is_time` int(11) NOT NULL DEFAULT 0 COMMENT '0永久 1临时 2外部资源';
+
+-- ------------------------------------------------------------
+-- 7. 联系方式配置：新增「联系我们链接」，修正群二维码描述
+-- ------------------------------------------------------------
+INSERT INTO `qf_conf` (`conf_key`, `conf_value`, `conf_title`, `conf_desc`, `conf_int`, `conf_spec`, `conf_content`, `conf_type`, `conf_status`, `conf_sort`, `conf_system`, `conf_createtime`, `conf_updatetime`) SELECT 'contact_url', '', '联系我们链接', '填写后点击「联系我们」新窗口打开该地址（客服页、QQ群、微信等）；留空则弹群二维码；两者都为空时前台不显示入口', 0, 0, NULL, 0, 1, 86, 0, UNIX_TIMESTAMP(), 0 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `qf_conf` WHERE `conf_key` = 'contact_url');
+UPDATE `qf_conf` SET `conf_desc` = '上传后点击「联系我们」弹窗展示二维码；未上传且未配置「联系我们链接」时前台不显示入口', `conf_type` = 0, `conf_sort` = 87 WHERE `conf_key` = 'qcode';
+
+-- ------------------------------------------------------------
+-- 8. 顶部导航显示项：候选项与实际实现对齐
+--    去掉「小说=>novel」「百度小说=>baidu_novel」两个无任何模板实现的死选项
+--    新增「最近更新=>latest」（category 现在明确指向 /category 资源分类页）
+-- ------------------------------------------------------------
+UPDATE `qf_conf` SET `conf_title` = '顶部导航显示项', `conf_desc` = '控制前台顶部导航和手机端抽屉菜单显示哪些按钮；两套模板均生效。Top250、游戏排行仅简约模板有对应页面，经典模板下自动忽略', `conf_content` = '首页=>home\n热播榜=>ranking\n资源分类=>category\n最近更新=>latest\nTop250=>top250\n游戏排行=>game\n联系我们=>contact' WHERE `conf_key` = 'nav_menu_items';
+UPDATE `qf_conf` SET `conf_value` = 'home,ranking,category,latest,contact' WHERE `conf_key` = 'nav_menu_items' AND (`conf_value` = '' OR `conf_value` LIKE '%novel%');
+UPDATE `qf_conf` SET `conf_value` = CONCAT(`conf_value`, ',latest') WHERE `conf_key` = 'nav_menu_items' AND `conf_value` <> '' AND `conf_value` NOT LIKE '%latest%';

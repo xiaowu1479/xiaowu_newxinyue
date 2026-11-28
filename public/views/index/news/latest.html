@@ -955,10 +955,26 @@
                     {notempty name="config.app_links"}
                         {$config.app_links|raw}
                     {else/}
+                        {php}$navItems = ',' . ($config['nav_menu_items'] ?? 'home,ranking,category,latest,contact') . ',';{/php}
+                        {if condition="strpos($navItems, ',home,') !== false"}
                         <a href="/" class="nav-menu-item">搜索</a>
+                        {/if}
+                        {if condition="strpos($navItems, ',ranking,') !== false"}
                         <a href="/ranking" class="nav-menu-item">热播榜</a>
+                        {/if}
+                        {if condition="strpos($navItems, ',category,') !== false"}
+                        <a href="/category" class="nav-menu-item">资源分类</a>
+                        {/if}
+                        {if condition="strpos($navItems, ',latest,') !== false"}
                         <a href="/latest" class="nav-menu-item active">最近更新</a>
+                        {/if}
+                        {if condition="strpos($navItems, ',contact,') !== false"}
+                        {if condition="$contact_url"}
+                        <a href="{$contact_url}" target="_blank" rel="noopener" class="nav-menu-item">联系我们</a>
+                        {elseif condition="$contact_enabled" /}
                         <div class="nav-menu-item" @click="qcodeVisible = true">联系我们</div>
+                        {/if}
+                        {/if}
                     {/notempty}
                 </div>
                 
@@ -1132,10 +1148,26 @@
                     {notempty name="config.app_links"}
                         {$config.app_links|raw}
                     {else/}
+                        {php}$navItems = ',' . ($config['nav_menu_items'] ?? 'home,ranking,category,latest,contact') . ',';{/php}
+                        {if condition="strpos($navItems, ',home,') !== false"}
                         <a href="/" class="nav-drawer-item">搜索</a>
+                        {/if}
+                        {if condition="strpos($navItems, ',ranking,') !== false"}
                         <a href="/ranking" class="nav-drawer-item">热播榜</a>
+                        {/if}
+                        {if condition="strpos($navItems, ',category,') !== false"}
+                        <a href="/category" class="nav-drawer-item">资源分类</a>
+                        {/if}
+                        {if condition="strpos($navItems, ',latest,') !== false"}
                         <a href="/latest" class="nav-drawer-item active">最近更新</a>
+                        {/if}
+                        {if condition="strpos($navItems, ',contact,') !== false"}
+                        {if condition="$contact_url"}
+                        <a href="{$contact_url}" target="_blank" rel="noopener" class="nav-drawer-item">联系我们</a>
+                        {elseif condition="$contact_enabled" /}
                         <div class="nav-drawer-item" @click="qcodeVisible = true; drawer = false">联系我们</div>
+                        {/if}
+                        {/if}
                     {/notempty}
                 </div>
             </div>

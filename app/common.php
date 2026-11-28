@@ -43,6 +43,26 @@ function jerr2($message = 'error', $code = 500)
     return ["code" => $code, "message" => $message];
 }
 /**
+ * 清理前台首页相关缓存
+ *
+ * 后台改动分类 / 资源 / 首页相关配置后调用，避免前台在缓存有效期（默认 10 分钟）
+ * 内继续展示已删除、已停用或已修改的数据。
+ *
+ * @param array $keys 指定要清理的缓存键，为空时清理首页全部缓存
+ * @return void
+ */
+function clear_home_cache(array $keys = [])
+{
+    $keys = $keys ?: ['home_rank_list', 'home_hot_list', 'home_new_list', 'home_pan_type_map'];
+    foreach ($keys as $key) {
+        try {
+            \think\facade\Cache::delete($key);
+        } catch (\Throwable $e) {
+            // 缓存驱动异常时忽略，不影响后台主流程
+        }
+    }
+}
+/**
  * 密码+盐 加密
  *
  * @param string 明文密码

@@ -18,9 +18,26 @@
         
         <!-- 中间导航 -->
         <div class="center-navs" {notempty name="fixed" }:style="{ opacity: elementOpacity }" {/notempty}>
+            {php}$navItems = ',' . ($config['nav_menu_items'] ?? 'home,ranking,category,latest,contact') . ',';{/php}
+            {if condition="strpos($navItems, ',home,') !== false"}
             <a href="/" class="nav-item active">搜索</a>
+            {/if}
+            {if condition="strpos($navItems, ',ranking,') !== false"}
             <a href="/ranking" class="nav-item">热播榜</a>
+            {/if}
+            {if condition="strpos($navItems, ',category,') !== false"}
+            <a href="/category" class="nav-item">资源分类</a>
+            {/if}
+            {if condition="strpos($navItems, ',latest,') !== false"}
             <a href="/latest" class="nav-item">最近更新</a>
+            {/if}
+            {if condition="strpos($navItems, ',contact,') !== false"}
+            {if condition="$contact_url"}
+            <a href="{$contact_url}" target="_blank" rel="noopener" class="nav-item">联系我们</a>
+            {elseif condition="$contact_enabled" /}
+            <div class="nav-item" @click="qcodeVisible = true">联系我们</div>
+            {/if}
+            {/if}
             <div class="nav-item" @click="layerVisible = true">提交需求</div>
             <div class="nav-item" @click="layerVisible = true">提交资源</div>
         </div>
@@ -205,9 +222,11 @@
 
 <el-dialog v-if="drawer" v-model="drawer" width="300" center>
     <div class="drawer">
-        {notempty name="config.qcode"}
+        {if condition="$contact_url"}
+        <a href="{$contact_url}" target="_blank" rel="noopener" class="item" style="display:block;">联系我们</a>
+        {elseif condition="$contact_enabled" /}
         <div class="item" @click="qcodeVisible = true">加入群聊</div>
-        {/notempty}
+        {/if}
         {empty name="config.app_demand"}
         <div class="item" @click="layerVisible = true">提交需求</div>
         {/empty}

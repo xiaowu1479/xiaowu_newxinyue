@@ -171,6 +171,7 @@ class Source extends QfShop
         $data["create_time"] = time();
         $data["is_type"] = determineIsType($data["url"]);
         $this->model->insertGetId($data);
+        clear_home_cache(['home_new_list', 'home_hot_list']);
         return jok('添加成功');
     }
 
@@ -207,6 +208,7 @@ class Source extends QfShop
         $data["update_time"] = time();
         $data["is_type"] = determineIsType($data["url"]);
         $this->model->where($this->pk, $this->pk_value)->update($data);
+        clear_home_cache(['home_new_list', 'home_hot_list']);
         return jok('修改成功');
     }
 
@@ -263,6 +265,7 @@ class Source extends QfShop
             $list = explode(',', $this->pk_value);
             $this->model->where($this->pk, 'in', $list)->delete();
         }
+        clear_home_cache(['home_new_list', 'home_hot_list']);
         return jok('删除成功');
     }
 
@@ -593,6 +596,7 @@ class Source extends QfShop
             if ($i == 0) {
                 return jok('无可导入的资源，请检查表格格式');
             }
+            clear_home_cache(['home_new_list', 'home_hot_list']);
             return jok('导入成功' . $i . '个资源');
         } catch (ValidateException $e) {
             \think\facade\Log::error('验证异常：' . $e->getMessage());
@@ -818,6 +822,7 @@ class Source extends QfShop
                 'source_category_id' => $source_category_id,
                 'update_time' => time()
             ]);
+            clear_home_cache(['home_new_list', 'home_hot_list']);
             return jok('批量修改分类成功');
         } catch (\Exception $e) {
             return jerr('批量修改分类失败');
