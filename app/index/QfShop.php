@@ -52,9 +52,16 @@ abstract class QfShop
         // 联系方式：优先使用自定义链接，其次使用群二维码；两者都没有时前台隐藏「联系我们」入口
         $contactUrl = trim((string) ($c['contact_url'] ?? ''));
         $contactQrcode = trim((string) ($c['qcode'] ?? ''));
+
+        // 版本号统一从根目录 VERSION 读取，避免各页面模板里硬编码导致显示不一致
+        $version = trim((string) @file_get_contents($this->app->getRootPath() . 'VERSION'));
+        $versionParts = explode('.', $version);
+        $displayVersion = count($versionParts) >= 2 ? $versionParts[0] . '.' . $versionParts[1] : $version;
+
         View::assign([
             'contact_url'     => $contactUrl,
             'contact_enabled' => $contactUrl !== '' || $contactQrcode !== '',
+            'app_version'     => $displayVersion !== '' ? $displayVersion : '2.1',
         ]);
     }
 

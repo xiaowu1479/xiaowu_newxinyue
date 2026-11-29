@@ -44,7 +44,7 @@
             </div>
 
             <!-- Content section -->
-            <div class="latest-content">
+            <div class="latest-content" :class="{ 'is-loading': loading }">
                 <div class="latest-content-header">
                     <div class="latest-content-title">
                         <i class="iconfont icon-shijian"></i>
@@ -54,12 +54,12 @@
                 </div>
 
                 <!-- Loading state -->
-                <div class="latest-loading" v-if="loading">
+                <div class="latest-loading" v-if="loading && list.length === 0">
                     <i class="iconfont icon-loading icon-spin" style="font-size: 32px; color: var(--theme-primary);"></i>
                 </div>
 
                 <!-- Empty state -->
-                <div class="latest-empty" v-else-if="list.length === 0">
+                <div class="latest-empty" v-else-if="!loading && list.length === 0">
                     <div class="latest-empty-icon">
                         <i class="iconfont icon-empty"></i>
                     </div>
@@ -67,7 +67,7 @@
                 </div>
 
                 <!-- List -->
-                <div class="latest-list" v-else>
+                <div class="latest-list" v-show="list.length > 0">
                     <div class="latest-item" v-for="(item, index) in list" :key="item.id" @click="goToDetail(item)">
                         <div class="latest-item-number" :class="{top: (currentPage - 1) * pageSize + index < 3}">
                             {{(currentPage - 1) * pageSize + index + 1}}
@@ -97,9 +97,7 @@
             </div>
         </div>
 
-        <template v-if="!loading && list.length > 0">
         {include file="simple/common/foot"}
-        </template>
     </div>
 
     <script src="__STATIC__/simple/common/static/js/vue.global.min.js"></script>
@@ -151,9 +149,15 @@
 
                 const totalPages = computed(() => Math.ceil(total.value / pageSize.value));
 
-                // 加载数据
-                const loadData = async () => {
-                    loading.value = true;
+                // 加载数据；silent=true 表示延迟 180ms 才显示加载态，避免接口返回很快时加载图标一闪而过
+                let loadingTimer = null;
+                const loadData = async (silent = false) => {
+                    clearTimeout(loadingTimer);
+                    if (silent) {
+                        loadingTimer = setTimeout(() => { loading.value = true; }, 180);
+                    } else {
+                        loading.value = true;
+                    }
                     try {
                         const response = await axios.get('/api/other/get_latest_sources_page', {
                             params: {
@@ -175,6 +179,7 @@
                         list.value = [];
                         total.value = 0;
                     } finally {
+                        clearTimeout(loadingTimer);
                         loading.value = false;
                     }
                 };
@@ -183,21 +188,21 @@
                 const setPanType = (type) => {
                     currentPanType.value = type;
                     currentPage.value = 1;
-                    loadData();
+                    loadData(true);
                 };
 
                 // 切换分类
                 const setCategory = (id) => {
                     currentCategory.value = id;
                     currentPage.value = 1;
-                    loadData();
+                    loadData(true);
                 };
 
                 // 切换页码
                 const changePage = (page) => {
                     if (page < 1 || page > totalPages.value) return;
                     currentPage.value = page;
-                    loadData();
+                    loadData(true);
                     // 滚动到顶部
                     document.querySelector('.latest-content').scrollIntoView({ behavior: 'smooth', block: 'start' });
                 };
@@ -369,7 +374,8 @@
                     searchBtn, searchDialogVisible, searchDialogStage, searchSelectedPanType,
                     openSearchDialog, selectPanAndSearch, backToSelectPanType, onDialogKeywordEnter,
                     startMultiSearch, selectAllPanTypes, clearPanTypes,
-                    resultFilterPanType, availableResultTabs, setResultFilterPanType
+                    resultFilterPanType, availableResultTabs, setResultFilterPanType,
+                    switchPanFromResource
                 } = window.searchModule.createDialogState(keyword, { validateKeywordOnSearch: false, selectPanAndSearchMode: 'toggle' });
                 const content = ref('');
                 const layerVisible = ref(false);
@@ -380,9 +386,7 @@
                     document.documentElement.setAttribute('data-theme', newTheme);
                     localStorage.setItem('app-theme', newTheme);
                 };
-                const downloadWithThunder = () => {};
                 const panTypeMap = ref({});
-                const copyToClipboard = (text) => { if (navigator.clipboard) navigator.clipboard.writeText(text); };
 
                 return {
                     drawer,

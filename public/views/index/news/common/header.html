@@ -137,4 +137,165 @@
         }
         {$config.home_css}
     </style>
+<style>
+    /* 导航栏新样式 */
+    .headerBox {
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+        position: relative !important;
+    }
+    
+    .headerBox .bg {
+        display: none !important;
+    }
+    
+    .headerBox .box {
+        width: 1080px;
+        max-width: calc(100% - 40px);
+        margin: 0 auto;
+        padding: 0 20px;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 64px;
+    }
+    
+    .logoBox {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .logoBox .logo {
+        height: 40px;
+        width: 40px;
+        border-radius: 10px;
+        flex-shrink: 0;
+    }
+    
+    .logoBox .logo-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    
+    .logoBox .logo-text .title-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .logoBox .title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #1a1a1a;
+        margin-left: 0;
+    }
+    
+    .logoBox .version {
+        font-size: 11px;
+        color: #ff6b6b;
+        background: #fff0f0;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-weight: 500;
+    }
+    
+    .logoBox .subtitle {
+        font-size: 12px;
+        color: #999;
+        max-width: 280px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    
+    /* 中间导航 */
+    .center-navs {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 auto;
+    }
+    
+    .center-navs .nav-item {
+        padding: 8px 14px;
+        font-size: 14px;
+        color: #666;
+        cursor: pointer;
+        border-radius: 20px;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    
+    .center-navs .nav-item:hover,
+    .center-navs .nav-item.active {
+        color: #ff6b6b;
+        background: #fff0f0;
+    }
+    
+    /* 右侧按钮 */
+    .navs {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .filter-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        font-size: 14px;
+        color: #666;
+        cursor: pointer;
+        border-radius: 20px;
+        transition: all 0.2s ease;
+        border: 1px solid #e8e8e8;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    
+    .filter-btn:hover {
+        border-color: #ff6b6b;
+        color: #ff6b6b;
+    }
+    
+    .theme-toggle {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        color: #666;
+    }
+    
+    .theme-toggle:hover {
+        background: #f5f5f5;
+        color: #ff6b6b;
+    }
+    
+    /* 隐藏原来的搜索框 */
+    .headerBox .box .search {
+        display: none;
+    }
+    
+    /* 移动端适配 */
+    @media (max-width: 768px) {
+        .center-navs {
+            display: none;
+        }
+        
+        .filter-btn {
+            display: none;
+        }
+    }
+</style>
 </head>

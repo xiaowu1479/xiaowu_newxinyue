@@ -1484,3 +1484,44 @@
             display: none;
         }
     }
+/* 卡片底色统一走主题变量：避免被通用的浅色卡片样式覆盖，导致深色主题下浅字浅底看不清 */
+#app .filter-section,
+#app .latest-content {
+    background: var(--theme-surface) !important;
+}
+
+#app .latest-content-title {
+    color: var(--theme-text) !important;
+}
+
+#app .latest-total {
+    color: var(--theme-text-secondary) !important;
+}
+
+/* 筛选/翻页加载时保留列表占位，只做淡出，避免整块高度塌陷导致下方内容跳动 */
+.latest-list {
+    transition: opacity 0.18s ease;
+}
+
+#app .latest-content.is-loading .latest-list {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+/* 加载态与空态统一高度，切换筛选时不再闪烁跳动 */
+#app .latest-loading,
+#app .latest-empty {
+    min-height: 200px;
+    box-sizing: border-box;
+}
+
+/* 页面整体撑满一屏：内容少时页脚贴在浏览器底部，内容多时正常跟在后面 */
+#app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+#app .latest-page-container {
+    flex: 1 0 auto;
+}

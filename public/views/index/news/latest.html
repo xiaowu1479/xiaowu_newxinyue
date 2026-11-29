@@ -215,11 +215,21 @@
         font-size: 13px;
     }
 
-    /* Page container */
+    /* 页面整体撑满一屏：内容少时页脚贴在浏览器底部，内容多时正常跟在后面 */
+    #app {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Page container：1080 边框盒 + 16 padding = 内容 1048，与顶部导航卡片（1048）左右对齐 */
     .latest-page-container {
+        width: 100%;
         max-width: 1080px;
+        box-sizing: border-box;
         margin: 0 auto;
         padding: 16px;
+        flex: 1 0 auto;
     }
 
     /* Filter section */
@@ -337,6 +347,13 @@
         display: flex;
         flex-direction: column;
         gap: 12px;
+        /* 切换筛选/翻页时列表不卸载，只做淡出，避免页面高度塌陷造成跳动 */
+        transition: opacity 0.18s ease;
+    }
+
+    .latest-content.is-loading .latest-list {
+        opacity: 0.45;
+        pointer-events: none;
     }
 
     .latest-item {
@@ -437,12 +454,17 @@
         justify-content: center;
         align-items: center;
         padding: 60px 20px;
+        /* 与空态同高，切换时不跳动 */
+        min-height: 200px;
+        box-sizing: border-box;
     }
 
     /* Empty state */
     .latest-empty {
         text-align: center;
         padding: 60px 20px;
+        min-height: 200px;
+        box-sizing: border-box;
     }
 
     .latest-empty-icon {
@@ -945,7 +967,7 @@
                     <div class="logo-text">
                         <div class="logo-title-row">
                             <span class="logo-name">{$config.app_name|default='妙搜云'}</span>
-                            <span class="logo-version">Ver2.1</span>
+                            <span class="logo-version">Ver{$app_version}</span>
                         </div>
                         <span class="logo-subtitle">{$config.app_description|default='专业网盘资源搜索分享平台'}</span>
                     </div>
@@ -1208,7 +1230,7 @@
             </div>
 
             <!-- Content section -->
-            <div class="latest-content">
+            <div class="latest-content" :class="{ 'is-loading': loading }">
                 <div class="latest-content-header">
                     <div class="latest-content-title">
                         <i class="iconfont icon-shijian"></i>
@@ -1218,12 +1240,12 @@
                 </div>
 
                 <!-- Loading state -->
-                <div class="latest-loading" v-if="loading">
+                <div class="latest-loading" v-if="loading && list.length === 0">
                     <i class="iconfont icon-loading icon-spin" style="font-size: 32px; color: var(--theme-primary);"></i>
                 </div>
 
                 <!-- Empty state -->
-                <div class="latest-empty" v-else-if="list.length === 0">
+                <div class="latest-empty" v-else-if="!loading && list.length === 0">
                     <div class="latest-empty-icon">
                         <i class="iconfont icon-empty"></i>
                     </div>
@@ -1231,7 +1253,7 @@
                 </div>
 
                 <!-- List -->
-                <div class="latest-list" v-else>
+                <div class="latest-list" v-show="list.length > 0">
                     <div class="latest-item" v-for="(item, index) in list" :key="item.id" @click="goToDetail(item)">
                         <div class="latest-item-number" :class="{top: (currentPage - 1) * pageSize + index < 3}">
                             {{(currentPage - 1) * pageSize + index + 1}}
@@ -1261,9 +1283,7 @@
             </div>
         </div>
 
-        <template v-if="!loading && list.length > 0">
         {include file="news/common/foot"}
-        </template>
     </div>
 
     <script src="__STATIC__/news/common/static/js/vue.global.min.js"></script>
@@ -1307,9 +1327,15 @@
 
                 const totalPages = computed(() => Math.ceil(total.value / pageSize.value));
 
-                // 加载数据
-                const loadData = async () => {
-                    loading.value = true;
+                // 加载数据；silent=true 表示延迟 180ms 才显示加载态，避免接口返回很快时加载图标一闪而过
+                let loadingTimer = null;
+                const loadData = async (silent = false) => {
+                    clearTimeout(loadingTimer);
+                    if (silent) {
+                        loadingTimer = setTimeout(() => { loading.value = true; }, 180);
+                    } else {
+                        loading.value = true;
+                    }
                     try {
                         const response = await axios.get('/api/other/get_latest_sources_page', {
                             params: {
@@ -1331,6 +1357,7 @@
                         list.value = [];
                         total.value = 0;
                     } finally {
+                        clearTimeout(loadingTimer);
                         loading.value = false;
                     }
                 };
@@ -1339,21 +1366,21 @@
                 const setPanType = (type) => {
                     currentPanType.value = type;
                     currentPage.value = 1;
-                    loadData();
+                    loadData(true);
                 };
 
                 // 切换分类
                 const setCategory = (id) => {
                     currentCategory.value = id;
                     currentPage.value = 1;
-                    loadData();
+                    loadData(true);
                 };
 
                 // 切换页码
                 const changePage = (page) => {
                     if (page < 1 || page > totalPages.value) return;
                     currentPage.value = page;
-                    loadData();
+                    loadData(true);
                     // 滚动到顶部
                     document.querySelector('.latest-content').scrollIntoView({ behavior: 'smooth', block: 'start' });
                 };

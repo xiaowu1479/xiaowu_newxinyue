@@ -96,11 +96,13 @@
 
     .top-nav-menu > a,
     .nav-menu-item {
-        padding: 9px 14px;
+        padding: 9px 12px;
         border-radius: 999px;
         color: var(--theme-text-secondary);
         text-decoration: none;
         font-size: 13px;
+        white-space: nowrap;
+        flex-shrink: 0;
     }
 
     .top-nav-menu > a:hover,
@@ -543,4 +545,76 @@
         .top-nav-menu {
             display: none;
         }
+    }
+/* 导航栏内嵌搜索框（从 index.css 移入，供所有简约模板页面共用） */
+    }
+
+    #app > .top-nav .top-nav-actions {
+        gap: 10px !important;
+    }
+
+    /* 导航栏内嵌搜索框（深底玻璃质感 + 聚光） */
+    #app > .top-nav .nav-search-box {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-left: auto;
+        padding: 4px 4px 4px 12px;
+        border: 1px solid rgba(232, 165, 71, 0.15);
+        border-radius: 999px;
+        background: var(--theme-surface);
+        backdrop-filter: blur(8px);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #app > .top-nav .nav-search-box:focus-within {
+        border-color: var(--theme-primary);
+        box-shadow: 0 0 0 3px rgba(232, 165, 71, 0.12);
+    }
+
+    #app > .top-nav .nav-search-box .nav-search-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        color: var(--theme-text-secondary);
+        flex-shrink: 0;
+    }
+
+    #app > .top-nav .nav-search-box input {
+        width: 200px;
+        height: 34px;
+        border: none;
+        background: transparent;
+        font-size: 13px;
+        color: var(--theme-text);
+        outline: none;
+        padding: 0 6px;
+    }
+
+    #app > .top-nav .nav-search-box input::placeholder {
+        color: var(--theme-text-secondary);
+    }
+
+    #app > .top-nav .nav-search-box .search-btn {
+        height: 32px !important;
+        padding: 0 18px !important;
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 999px !important;
+        background: var(--theme-primary) !important;
+        color: #0E1620 !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.04em !important;
+        box-shadow: none !important;
+        cursor: pointer;
+        transition: filter 0.2s ease;
+    }
+
+    #app > .top-nav .nav-search-box .search-btn:hover {
+        filter: brightness(1.1);
+        transform: none !important;
+        box-shadow: none !important;
     }
